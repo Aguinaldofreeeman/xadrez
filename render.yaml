@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: xadrez-server
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: pnpm install --allow-build=esbuild --allow-build=@prisma/client --allow-build=@prisma/engines --allow-build=prisma && pnpm --filter @damas/shared build && pnpm --filter server build
+    startCommand: node packages/server/dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: https://xadrez-aguinaldofreeman-6832s-projects.vercel.app,https://xadrez-git-master-aguinaldofreeman-6832s-projects.vercel.app
+      - key: JWT_SECRET
+        generateValue: true
