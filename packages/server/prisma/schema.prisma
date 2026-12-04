@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  stats     PlayerStats?
+  gamesAsA  Game[]    @relation("TeamAPlayers")
+  gamesAsB  Game[]    @relation("TeamBPlayers")
+}
+
+model PlayerStats {
+  id           String @id @default(uuid())
+  playerId     String @unique
+  player       Player @relation(fields: [playerId], references: [id])
+  gamesPlayed  Int    @default(0)
+  gamesWon     Int    @default(0)
+  gamesLost    Int    @default(0)
+  gamesDrawn   Int    @default(0)
+  totalCaptures Int   @default(0)
+  rating       Int    @default(1200)
+  updatedAt    DateTime @updatedAt
+}
+
+model Game {
+  id           String   @id @default(uuid())
+  roomCode     String?
+  status       String   @default("finished")
+  winner       String?  // 'A', 'B' ou null (empate)
+  reason       String?
+  moves        String   @default("[]") // JSON com histórico de lances
+  createdAt    DateTime @default(now())
+  finishedAt   DateTime?
+
+  teamAPlayerIds String @default("[]") // JSON array
+  teamBPlayerIds String @default("[]") // JSON array
+
+  teamAPlayers Player[] @relation("TeamAPlayers")
+  teamBPlayers Player[] @relation("TeamBPlayers")
+}
