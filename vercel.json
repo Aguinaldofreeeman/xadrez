@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "pnpm install",
+  "installCommand": "pnpm install --allow-build=esbuild --allow-build=@prisma/client --allow-build=@prisma/engines --allow-build=prisma",
   "buildCommand": "pnpm --filter @damas/shared build && pnpm --filter client build",
   "outputDirectory": "packages/client/dist"
 }
