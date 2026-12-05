@@ -1,5 +1,5 @@
 # Dockerfile para o servidor de Damas Online (Render / qualquer host Docker)
-# Build multi-stage: compila shared + server e deixa só o necessário na imagem final.
+# Build multi-stage: compila shared + server e mantém a estrutura de node_modules do pnpm.
 
 FROM node:20-alpine AS builder
 WORKDIR /app
@@ -18,19 +18,14 @@ COPY . .
 RUN pnpm --filter @damas/shared build \
  && pnpm --filter server build
 
-# Imagem final
+# Imagem final: copia /app inteiro (node_modules + links do workspace + dist)
 FROM node:20-alpine
 WORKDIR /app
 
 ENV NODE_ENV=production
 
-RUN npm install -g pnpm@12.26.0
-
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
-COPY --from=builder /app/packages/shared/package.json ./packages/shared/package.json
-COPY --from=builder /app/packages/server/dist ./packages/server/dist
-COPY --from=builder /app/packages/server/package.json ./packages/server/package.json
+COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 
