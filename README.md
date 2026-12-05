@@ -5,8 +5,10 @@ Jogo de damas online para **duplas (2v2)** com **regras brasileiras oficiais**, 
 ## ✨ Funcionalidades
 
 - **Tabuleiro 8×8 em Canvas** com animações suaves (Framer Motion)
-- **Duplas 2v2**: Time A (pretas) e Time B (brancas), 2 jogadores por time
-- **Alternância de turnos dentro do time** antes de passar a vez ao adversário
+- **Dois modos**: escolha na criação da sala
+  - ⚔️ **1x1** — duelo tradicional, 2 jogadores (1 por cor)
+  - 👥 **2x2** — duplas, 4 jogadores (2 por time)
+- **Alternância de turnos dentro do time** (no 2x2) antes de passar a vez ao adversário
 - **Regras brasileiras completas**:
   - Tabuleiro 8×8, 12 peças por lado
   - Peça comum move/captura 1 casa diagonal
@@ -70,7 +72,7 @@ Veja o guia completo em **[DEPLOY.md](DEPLOY.md)** (Vercel + Railway).
 
 ## 🎮 Como jogar
 
-1. Abra o app e digite seu nome
+1. Abra o app, escolha **1x1** ou **2x2** e digite seu nome
 2. **Criar Sala** → compartilhe o código de 6 caracteres
 3. Outros 3 jogadores entram com o código
 4. Todos clicam em **Pronto**
