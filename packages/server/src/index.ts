@@ -233,8 +233,12 @@ io.on('connection', (socket: Socket) => {
     if (!room || room.hostId !== sd.playerId) {
       return emitRoomError(socket, RoomErrorCode.NOT_HOST, 'Apenas o host pode iniciar');
     }
-    if (room.players.length !== 4) {
-      return emitRoomError(socket, RoomErrorCode.ROOM_FULL, 'São necessários 4 jogadores');
+    if (room.players.length !== room.settings.maxPlayers) {
+      return emitRoomError(
+        socket,
+        RoomErrorCode.ROOM_FULL,
+        `São necessários ${room.settings.maxPlayers} jogadores (${room.settings.gameMode})`
+      );
     }
     if (!roomManager.allPlayersReady(sd.roomId)) {
       return emitRoomError(socket, RoomErrorCode.ROOM_FULL, 'Todos devem estar prontos');

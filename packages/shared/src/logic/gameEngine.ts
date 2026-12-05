@@ -292,9 +292,12 @@ export class GameEngine {
   private nextTurn(): void {
     const currentTeam = this.gameState.teams[this.gameState.currentTeamId];
 
-    // Alterna para próximo jogador do mesmo time
+    // Alterna para próximo jogador do mesmo time.
+    // Em 1v1 o time tem 1 jogador → índice Always 0 → troca de time direto.
+    // Em 2v2 o time tem 2 jogadores → alterna entre eles antes de trocar.
+    const playersPerTeam = Math.max(1, currentTeam.players.length);
     currentTeam.currentPlayerIndex =
-      (currentTeam.currentPlayerIndex + 1) % BRAZILIAN_RULES.teams.playersPerTeam;
+      (currentTeam.currentPlayerIndex + 1) % playersPerTeam;
 
     // Atualiza flags isActive
     currentTeam.players.forEach((p, i) => {

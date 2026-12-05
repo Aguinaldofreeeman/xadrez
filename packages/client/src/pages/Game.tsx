@@ -54,8 +54,9 @@ function Game() {
     );
   }
 
-  const waitingForPlayers = room.players.length < 4;
-  const allReady = room.players.length === 4 && room.players.every(p => p.isReady);
+  const maxPlayers = room.settings.maxPlayers;
+  const waitingForPlayers = room.players.length < maxPlayers;
+  const allReady = room.players.length === maxPlayers && room.players.every(p => p.isReady);
   const gameActive = gameState?.status === GameStatus.IN_PROGRESS;
   const gameOver = gameState?.status === GameStatus.FINISHED;
 
@@ -385,7 +386,10 @@ function TeamPanel({
 function Lobby({
   room, playerId, isHost, allReady, onReady, onUnready, onStart,
 }: {
-  room: { players: Array<{ id: string; name: string; isReady: boolean; isHost: boolean; teamId?: string }> };
+  room: {
+    players: Array<{ id: string; name: string; isReady: boolean; isHost: boolean; teamId?: string }>;
+    settings: { maxPlayers: number; gameMode?: string };
+  };
   playerId: string;
   isHost: boolean;
   allReady: boolean;
@@ -394,7 +398,8 @@ function Lobby({
   onStart: () => void;
 }) {
   const me = room.players.find(p => p.id === playerId);
-  const waiting = room.players.length < 4;
+  const maxPlayers = room.settings.maxPlayers;
+  const waiting = room.players.length < maxPlayers;
 
   return (
     <div className="text-center py-8 px-4 w-full">
@@ -409,7 +414,8 @@ function Lobby({
         {waiting ? 'Aguardando jogadores...' : 'Pronto para jogar!'}
       </h2>
       <p className="text-white/60 mb-6">
-        {room.players.length}/4 jogadores na sala
+        {room.players.length}/{maxPlayers} jogadores na sala
+        {room.settings.gameMode === '1v1' && ' • Duelo 1x1'}
         {waiting && ' • Compartilhe o código acima'}
       </p>
 
@@ -423,7 +429,7 @@ function Lobby({
             </span>
           </div>
         ))}
-        {Array.from({ length: 4 - room.players.length }).map((_, i) => (
+        {Array.from({ length: maxPlayers - room.players.length }).map((_, i) => (
           <div key={`empty-${i}`} className="bg-white/5 rounded-lg p-2 text-sm text-white/30 border border-dashed border-white/20">
             + Jogador
           </div>
@@ -445,7 +451,7 @@ function Lobby({
         )}
       </div>
 
-      {isHost && !allReady && room.players.length === 4 && (
+      {isHost && !allReady && room.players.length === maxPlayers && (
         <p className="text-sm text-white/50 mt-4">Todos devem estar prontos para iniciar</p>
       )}
     </div>

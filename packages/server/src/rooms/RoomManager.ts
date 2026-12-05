@@ -11,6 +11,7 @@ import {
   RoomErrorCode,
   createDefaultGameSettings,
   GameState,
+  GameMode,
 } from '@damas/shared';
 
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sem I, O, 0, 1 (ambíguos)
@@ -40,13 +41,17 @@ export class RoomManager {
     const hostId = uuidv4();
     const now = Date.now();
 
+    const gameMode = settings?.gameMode || GameMode.DOUBLES;
+    const maxPlayers = gameMode === GameMode.SINGLES ? 2 : 4;
+
     const defaultSettings: RoomSettings = {
-      roomName: `${hostName}'s Sala`,
-      maxPlayers: 4,
-      isPrivate: true,
-      gameSettings: createDefaultGameSettings(),
-      allowSpectators: true,
       ...settings,
+      roomName: settings?.roomName || `${hostName}'s Sala`,
+      gameMode,
+      maxPlayers, // Sempre derivado do modo (cliente não pode sobrescrever)
+      isPrivate: settings?.isPrivate ?? true,
+      gameSettings: settings?.gameSettings || createDefaultGameSettings(),
+      allowSpectators: settings?.allowSpectators ?? true,
     };
 
     const host: RoomPlayer = {
@@ -117,13 +122,14 @@ export class RoomManager {
     }
 
     // Atribui time (balanceia automaticamente)
+    const maxPerTeam = room.settings.gameMode === GameMode.SINGLES ? 1 : 2;
     const teamACount = room.players.filter(p => p.teamId === 'A').length;
     const teamBCount = room.players.filter(p => p.teamId === 'B').length;
     let teamId: 'A' | 'B';
 
-    if (preferredTeam === 'A' && teamACount < 2) {
+    if (preferredTeam === 'A' && teamACount < maxPerTeam) {
       teamId = 'A';
-    } else if (preferredTeam === 'B' && teamBCount < 2) {
+    } else if (preferredTeam === 'B' && teamBCount < maxPerTeam) {
       teamId = 'B';
     } else {
       // Balanceia: coloca no time com menos jogadores
@@ -209,7 +215,7 @@ export class RoomManager {
    */
   allPlayersReady(roomId: string): boolean {
     const room = this.rooms.get(roomId);
-    if (!room || room.players.length !== 4) return false;
+    if (!room || room.players.length !== room.settings.maxPlayers) return false;
     return room.players.every(p => p.isReady);
   }
 

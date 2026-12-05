@@ -24,7 +24,7 @@ function createTestPlayers(): { teamA: Player[]; teamB: Player[] } {
 }
 
 const roomSettings = {
-  roomName: 'Teste', maxPlayers: 4 as const, isPrivate: true,
+  roomName: 'Teste', gameMode: '2v2' as const, maxPlayers: 4 as const, isPrivate: true,
   gameSettings: {
     clockEnabled: false, initialTimeMs: 600000, incrementMs: 0,
     allowDrawOffers: true, allowResign: true,
@@ -238,6 +238,33 @@ describe('GameEngine - Regras Brasileiras', () => {
       const result = checkWinConditions(engine.getState());
       expect(result.isOver).toBe(true);
       expect(result.winner).toBe('A');
+    });
+  });
+
+  describe('Modo 1x1 (2 jogadores)', () => {
+    it('deve alternar direto entre as cores a cada lance', () => {
+      const singlesEngine = createGameEngine(
+        { ...roomSettings, gameMode: '1v1', maxPlayers: 2 },
+        [{ id: 's1', name: 'Pretas', color: PLAYER_COLORS.BLACK, teamId: 'A', isActive: true, connected: true, isHost: true }],
+        [{ id: 's2', name: 'Brancas', color: PLAYER_COLORS.WHITE, teamId: 'B', isActive: false, connected: true, isHost: false }]
+      );
+      const state = singlesEngine.getMutableState();
+      state.board.pieces.clear();
+      state.board.pieces.set('bp1', { id: 'bp1', color: PLAYER_COLORS.BLACK, type: PIECE_TYPES.MAN, position: { row: 2, col: 1 }, hasMoved: false });
+      state.board.pieces.set('wp1', { id: 'wp1', color: PLAYER_COLORS.WHITE, type: PIECE_TYPES.MAN, position: { row: 5, col: 6 }, hasMoved: false });
+      state.board.turn = PLAYER_COLORS.BLACK;
+
+      // Pretas jogam → vez das brancas
+      expect(singlesEngine.makeMove('s1', { row: 2, col: 1 }, { row: 3, col: 0 }).success).toBe(true);
+      let st = singlesEngine.getState();
+      expect(st.currentTeamId).toBe('B');
+      expect(st.board.turn).toBe(PLAYER_COLORS.WHITE);
+
+      // Brancas jogam → volta para pretas
+      expect(singlesEngine.makeMove('s2', { row: 5, col: 6 }, { row: 4, col: 5 }).success).toBe(true);
+      st = singlesEngine.getState();
+      expect(st.currentTeamId).toBe('A');
+      expect(st.board.turn).toBe(PLAYER_COLORS.BLACK);
     });
   });
 

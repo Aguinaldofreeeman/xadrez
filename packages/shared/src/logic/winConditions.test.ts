@@ -16,7 +16,7 @@ describe('Condições de Vitória e Empate', () => {
   beforeEach(() => {
     const engine = createGameEngine(
       {
-        roomName: 'Teste', maxPlayers: 4, isPrivate: true,
+        roomName: 'Teste', gameMode: '2v2', maxPlayers: 4, isPrivate: true,
         gameSettings: { clockEnabled: false, initialTimeMs: 600000, incrementMs: 0, allowDrawOffers: true, allowResign: true },
         allowSpectators: false,
       },

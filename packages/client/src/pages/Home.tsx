@@ -17,6 +17,7 @@ function Home() {
   const [playerName, setPlayerName] = useLocalStorage('damas-player-name', '');
   const [roomCode, setRoomCode] = useState('');
   const [mode, setMode] = useState<'create' | 'join'>('create');
+  const [gameMode, setGameMode] = useState<'1v1' | '2v2'>('2v2');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -26,7 +27,10 @@ function Home() {
 
     setError('');
     setLoading(true);
-    socket.emit('room:create', { playerName: playerName.trim() });
+    socket.emit('room:create', {
+      playerName: playerName.trim(),
+      settings: { gameMode },
+    });
 
     socket.once('room:created', (data: RoomState) => {
       setLoading(false);
@@ -113,6 +117,37 @@ function Home() {
             </button>
           </div>
 
+          {/* Modalidade (apenas ao criar) */}
+          {mode === 'create' && (
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-white/70 mb-2">Modalidade</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setGameMode('1v1')}
+                  className={`py-3 rounded-lg border-2 text-sm font-medium transition-all ${
+                    gameMode === '1v1'
+                      ? 'border-violet-500 bg-violet-500/20 text-white'
+                      : 'border-white/10 text-white/60 hover:border-white/30'
+                  }`}
+                >
+                  <div className="text-xl mb-1">⚔️</div>
+                  1x1 <span className="text-xs opacity-70">(2 jogadores)</span>
+                </button>
+                <button
+                  onClick={() => setGameMode('2v2')}
+                  className={`py-3 rounded-lg border-2 text-sm font-medium transition-all ${
+                    gameMode === '2v2'
+                      ? 'border-violet-500 bg-violet-500/20 text-white'
+                      : 'border-white/10 text-white/60 hover:border-white/30'
+                  }`}
+                >
+                  <div className="text-xl mb-1">👥</div>
+                  2x2 <span className="text-xs opacity-70">(4 jogadores)</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Nome */}
           <div className="mb-4">
             <label className="block text-sm font-medium text-white/70 mb-2">Seu nome</label>
@@ -168,7 +203,11 @@ function Home() {
           </button>
 
           <p className="text-center text-xs text-white/40 mt-4">
-            São necessários 4 jogadores (2 por time)
+            {mode === 'create'
+              ? gameMode === '1v1'
+                ? 'Duelo: 1 jogador por cor'
+                : 'Duplas: 2 jogadores por time'
+              : 'Entre com o código da sala'}
           </p>
         </div>
 

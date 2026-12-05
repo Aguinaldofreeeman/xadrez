@@ -9,9 +9,17 @@ import { z } from 'zod';
 /**
  * Configurações da sala
  */
+export const GameMode = {
+  SINGLES: '1v1', // Duelo: 2 jogadores (1 por cor)
+  DOUBLES: '2v2', // Duplas: 4 jogadores (2 por time)
+} as const;
+
+export type GameMode = (typeof GameMode)[keyof typeof GameMode];
+
 export interface RoomSettings {
   roomName: string;
-  maxPlayers: 4;              // Fixado em 4 (2v2)
+  gameMode: GameMode;         // '1v1' (2 jogadores) ou '2v2' (4 jogadores)
+  maxPlayers: 2 | 4;          // Derivado do gameMode
   isPrivate: boolean;         // Sala privada (precisa de código) vs pública
   gameSettings: GameSettings;
   allowSpectators: boolean;
@@ -151,7 +159,8 @@ export const RoomSocketEvents = {
 // Zod schemas
 export const RoomSettingsSchema = z.object({
   roomName: z.string().min(1).max(50),
-  maxPlayers: z.literal(4),
+  gameMode: z.enum([GameMode.SINGLES, GameMode.DOUBLES]),
+  maxPlayers: z.union([z.literal(2), z.literal(4)]),
   isPrivate: z.boolean(),
   gameSettings: z.object({
     clockEnabled: z.boolean(),
