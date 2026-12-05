@@ -8,6 +8,7 @@
     "dev:server": "pnpm --filter server dev",
     "dev:client": "pnpm --filter client dev",
     "build": "pnpm -r --filter @damas/shared --filter server --filter client run build",
+    "start": "node packages/server/dist/index.js",
     "test": "pnpm --filter @damas/shared test",
     "db:push": "pnpm --filter server db:push",
     "db:studio": "pnpm --filter server db:studio"

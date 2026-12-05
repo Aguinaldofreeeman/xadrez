@@ -11,6 +11,22 @@ O jogo tem **duas partes**:
 
 ---
 
+## 🐳 Se você criou o serviço como **Docker** no Render
+
+O `render.yaml` só vale para serviços **Node**. Se o seu serviço está como **Docker**, é só dar push que o `Dockerfile` da raiz agora faz o build correto.
+
+ Depois de dar push, confira no Render se o deploy **Build & Deploy** terminou com sucesso. Se ainda falhar, verifique as **Environment Variables** no painel do Render:
+
+```
+NODE_ENV=production
+PORT=10000
+CORS_ORIGIN=https://xadrez-aguinaldofreeman-6832s-projects.vercel.app
+```
+
+> 💡 Alternativa: apague o serviço Docker e crie de novo via **New → Blueprint** — o `render.yaml` já configura tudo como Node.
+
+---
+
 ## ✅ Opção GRATUITA recomendada: Render Free
 
 O Render oferece **750 horas/mês grátis**, sem cartão de crédito, com suporte nativo a WebSockets.
